@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realidad Aumentada - Clase</title>
+
+    <!-- Librerías necesarias de A-Frame y MindAR -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        font-family: sans-serif;
+      }
+      /* Botón inicial necesario para que los móviles permitan reproducir audio/vídeo */
+      #btn-inicio {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 16px 28px;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+        background-color: #2563eb;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <button id="btn-inicio">Pulsar para iniciar la cámara</button>
+
+    <!-- Escena de Realidad Aumentada -->
+    <a-scene
+      mindar-image="imageTargetSrc: ./targets.mind;"
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+    >
+      <!-- Precarga de los 4 vídeos -->
+      <a-assets>
+        <video id="vid0" src="./video1.mp4" preload="auto" loop crossorigin="anonymous" webkit-playsinline playsinline></video>
+        <video id="vid1" src="./video2.mp4" preload="auto" loop crossorigin="anonymous" webkit-playsinline playsinline></video>
+        <video id="vid2" src="./video3.mp4" preload="auto" loop crossorigin="anonymous" webkit-playsinline playsinline></video>
+        <video id="vid3" src="./video4.mp4" preload="auto" loop crossorigin="anonymous" webkit-playsinline playsinline></video>
+      </a-assets>
+
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- IMAGEN 1 (targetIndex: 0) -->
+      <a-entity id="target0" mindar-image-target="targetIndex: 0">
+        <!-- Ajusta 'height' si tu vídeo es vertical o cuadrado (0.5625 es para formato 16:9) -->
+        <a-video src="#vid0" position="0 0 0" width="1" height="0.5625"></a-video>
+      </a-entity>
+
+      <!-- IMAGEN 2 (targetIndex: 1) -->
+      <a-entity id="target1" mindar-image-target="targetIndex: 1">
+        <a-video src="#vid1" position="0 0 0" width="1" height="0.5625"></a-video>
+      </a-entity>
+
+      <!-- IMAGEN 3 (targetIndex: 2) -->
+      <a-entity id="target2" mindar-image-target="targetIndex: 2">
+        <a-video src="#vid2" position="0 0 0" width="1" height="0.5625"></a-video>
+      </a-entity>
+
+      <!-- IMAGEN 4 (targetIndex: 3) -->
+      <a-entity id="target3" mindar-image-target="targetIndex: 3">
+        <a-video src="#vid3" position="0 0 0" width="1" height="0.5625"></a-video>
+      </a-entity>
+    </a-scene>
+
+    <script>
+      const btnInicio = document.getElementById("btn-inicio");
+
+      // Desbloquea los vídeos en navegadores móviles (iOS/Android) al pulsar el botón
+      btnInicio.addEventListener("click", () => {
+        btnInicio.style.display = "none";
+        for (let i = 0; i < 4; i++) {
+          const v = document.getElementById(`vid${i}`);
+          v.play().then(() => v.pause()).catch(() => {});
+        }
+      });
+
+      // Conecta cada imagen con su vídeo: reproducir al detectar, pausar al perder
+      for (let i = 0; i < 4; i++) {
+        const target = document.getElementById(`target${i}`);
+        const video = document.getElementById(`vid${i}`);
+
+        target.addEventListener("targetFound", () => {
+          video.play();
+        });
+
+        target.addEventListener("targetLost", () => {
+          video.pause();
+        });
+      }
+    </script>
+  </body>
+</html>
